@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تواصل أولياء الأمور الذكي | العلالي للبرمجة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark-1: #0f172a;
+      --bg-dark-2: #0b2220;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+      --emerald-1: #0f766e;
+      --emerald-2: #0d9488;
+      --emerald-dark: #115e59;
+      --danger: #dc2626;
+      --danger-dark: #991b1b;
+      --amber: #f59e0b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(145deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      direction: rtl;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Demo Mode Top Banner */
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #0f172a;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+    .demo-banner.active { display: flex; }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald-1), var(--emerald-dark));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+    .brand-subtitle { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .nav-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    /* 3D Metallic & Emerald Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      user-select: none;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-metal {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      color: #0f172a;
+      border-color: #94a3b8;
+      box-shadow: 0 3px 0 #64748b, inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+    .btn-metal:hover { filter: brightness(1.03); }
+
+    .btn-metal.active,
+    .btn-emerald {
+      background: linear-gradient(180deg, var(--emerald-2) 0%, var(--emerald-1) 100%);
+      color: #ffffff;
+      border-color: var(--emerald-dark);
+      box-shadow: 0 3px 0 #0a423e, inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .btn-emerald:hover { filter: brightness(1.06); }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #ffffff;
+      border-color: #b45309;
+      box-shadow: 0 3px 0 #92400e, inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ef4444 0%, var(--danger) 100%);
+      color: #ffffff;
+      border-color: var(--danger-dark);
+      box-shadow: 0 3px 0 #7f1d1d, inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+
+    .btn-dark {
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+      color: #ffffff;
+      border-color: #020617;
+      box-shadow: 0 3px 0 #020617;
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      color: #ffffff;
+      border-color: #166534;
+      box-shadow: 0 3px 0 #14532d;
+    }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { padding: 8px 10px; }
+
+    /* Tabs */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .section-title { font-size: 17px; font-weight: 800; color: var(--text-main); }
+    .section-desc { font-size: 12px; color: var(--text-muted); }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-right: 4px solid var(--emerald-1);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+    .kpi-card.warn { border-right-color: #f59e0b; }
+    .kpi-card.danger { border-right-color: #dc2626; }
+    .kpi-card.info { border-right-color: #0284c7; }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--text-main); }
+
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .form-section-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .form-section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field label { font-size: 12px; font-weight: 700; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--emerald-2);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 300px;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--emerald-2); background: #fff; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border-soft); }
+    th { background: #f1f5f9; color: #334155; font-weight: 800; font-size: 12px; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .b-absence { background: #fee2e2; color: #991b1b; }
+    .b-late { background: #fef3c7; color: #92400e; }
+    .b-praise { background: #dcfce7; color: #166534; }
+    .b-behavior { background: #ffedd5; color: #9a3412; }
+    .b-summons { background: #e0e7ff; color: #3730a3; }
+    .b-broadcast { background: #ccfbf1; color: #115e59; }
+    .b-teal { background: #ccfbf1; color: #115e59; }
+
+    /* Live Preview Box */
+    .preview-bubble {
+      background: #e7f8ef;
+      border: 1px solid #86efac;
+      border-right: 4px solid #16a34a;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #0f172a;
+      white-space: pre-line;
+    }
+
+    /* Demo Settings Card */
+    .demo-settings-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .demo-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .switch { position: relative; display: inline-block; width: 54px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #cbd5e1; transition: .25s; border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 22px; width: 22px; right: 3px; bottom: 3px;
+      background-color: white; transition: .25s; border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background-color: #d97706; }
+    .switch input:checked + .slider:before { transform: translateX(-26px); }
+
+    /* Form Footer */
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-box.danger-border {
+      border: 2px solid #fca5a5;
+      background: #fffafa;
+      text-align: center;
+    }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 10px; color: var(--text-main); }
+    .modal-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+    /* Student History List */
+    .history-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .app-footer { text-align: center; padding: 10px 14px; font-size: 13px; font-weight: 800; color: var(--text-main); }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 20px; left: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 2000; }
+    .toast {
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      border-right: 4px solid #0d9488;
+    }
+    .toast.warning { border-right-color: #f59e0b; }
+    .toast.error { border-right-color: #ef4444; }
+
+    /* Filter pills */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      body { padding: 8px; }
+      .kpi-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .top-header { flex-direction: column; align-items: stretch; }
+      .nav-bar { justify-content: center; }
+      .btn { font-size: 12px; padding: 7px 10px; }
+      .search-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- شريط تنبيه وضع العرض التجريبي -->
+    <div id="demoBanner" class="demo-banner">
+      <span>⚠️ وضع العرض التجريبي مفعّل — بعض الإجراءات مقفلة</span>
+      <button type="button" class="btn btn-dark btn-sm" onclick="openDemoLockModal('جميع ميزات النسخة الكاملة')">
+        طلب النسخة الكاملة
+      </button>
+    </div>
+
+    <!-- الشريط العلوي والتنقل -->
+    <header class="card top-header">
+      <div class="brand-group">
+        <div id="headerLogo" class="logo-box">🏫</div>
+        <div>
+          <h1 id="headerTitle" class="brand-title">مدرسة التميز الأهلية</h1>
+          <p id="headerSubtitle" class="brand-subtitle">نظام تواصل أولياء الأمور الذكي</p>
+        </div>
+      </div>
+
+      <nav class="nav-bar">
+        <button type="button" class="btn btn-metal active" data-tab="dashboard" onclick="switchTab('dashboard')">🏠 الرئيسية</button>
+        <button type="button" class="btn btn-metal" data-tab="students" onclick="switchTab('students')">👨‍🎓 الطلاب</button>
+        <button type="button" class="btn btn-metal" data-tab="broadcast" onclick="switchTab('broadcast')">📢 الإبلاغ الجماعي</button>
+        <button type="button" class="btn btn-metal" data-tab="logs" onclick="switchTab('logs')">📋 سجل التنبيهات</button>
+        <button type="button" class="btn btn-metal" data-tab="settings" onclick="switchTab('settings')">⚙️ الإعدادات</button>
+        <button type="button" class="btn btn-metal btn-icon" title="ملء الشاشة" onclick="toggleFullscreen()">⛶</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 1. الرئيسية (لوحة التحكم) -->
+      <section id="tab-dashboard" class="card tab-pane active">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">لوحة التحكم الرئيسية</h2>
+            <p class="section-desc">ملخص يومي للطلاب والتنبيهات والرسائل المرسلة</p>
+          </div>
+          <span class="badge b-teal" id="todayDateBadge"></span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي الطلاب</div>
+            <div class="kpi-value" id="kpiTotalStudents">0</div>
+          </div>
+          <div class="kpi-card danger">
+            <div class="kpi-label">تنبيهات الغياب المسجلة</div>
+            <div class="kpi-value" id="kpiAbsenceCount">0</div>
+          </div>
+          <div class="kpi-card info">
+            <div class="kpi-label">الرسائل المرسلة اليوم</div>
+            <div class="kpi-value" id="kpiSentToday">0</div>
+          </div>
+          <div class="kpi-card warn">
+            <div class="kpi-label">عدد الفصول</div>
+            <div class="kpi-value" id="kpiClassCount">0</div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button type="button" class="btn btn-emerald" onclick="openAddStudentModal()">➕ إضافة طالب جديد</button>
+          <button type="button" class="btn btn-metal" onclick="switchTab('students')">💬 إبلاغ ولي أمر طالب</button>
+          <button type="button" class="btn btn-metal" onclick="switchTab('broadcast')">📢 إرسال تعميم جماعي</button>
+          <button type="button" class="btn btn-metal" onclick="switchTab('logs')">📋 استعراض السجل</button>
+        </div>
+
+        <h3 style="font-size:14px; font-weight:800; margin-bottom:8px;">آخر التنبيهات المرسلة</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>الصف / الفصل</th>
+                <th>نوع التنبيه</th>
+                <th>التاريخ والوقت</th>
+                <th>ملخص الرسالة</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardLogsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. الطلاب (الإبلاغ الفردي) -->
+      <section id="tab-students" class="card tab-pane">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">الطلاب والإبلاغ الفردي</h2>
+            <p class="section-desc">ابحث عن الطالب لإرسال تنبيه واتساب فوري لولي أمره أو متابعة سجله</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input id="studentSearch" type="search" class="search-box" placeholder="🔍 ابحث بالاسم، الجوال، أو الصف..." oninput="renderStudents()" />
+            <button type="button" class="btn btn-emerald" onclick="openAddStudentModal()">+ إضافة طالب</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم الطالب</th>
+                <th>الصف / الفصل</th>
+                <th>ولي الأمر</th>
+                <th>رقم الجوال</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. الإبلاغ الجماعي (التعاميم) -->
+      <section id="tab-broadcast" class="card tab-pane">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">الإبلاغ الجماعي (التعاميم)</h2>
+            <p class="section-desc">جهّز التعميم وصدّر قائمة CSV آمنة للمنصات الرسمية أو أرسل يدوياً بضغطة زر</p>
+          </div>
+          <span class="badge b-teal" id="broadcastRecipientCount">عدد المستلمين: 0</span>
+        </div>
+
+        <div class="form-section-box">
+          <div class="grid-3">
+            <div class="field">
+              <label>الفئة المستهدفة</label>
+              <select id="bTargetType" onchange="handleBroadcastTargetChange()">
+                <option value="all">المدرسة كاملة</option>
+                <option value="grade">صف محدد</option>
+                <option value="class">فصل محدد</option>
+              </select>
+            </div>
+            <div class="field" id="bTargetValueWrap" style="display:none;">
+              <label id="bTargetValueLabel">اختر الصف</label>
+              <select id="bTargetValue" onchange="renderBroadcast()"></select>
+            </div>
+            <div class="field">
+              <label>قالب الرسالة</label>
+              <select id="bTemplateSelect" onchange="applyBroadcastTemplate()">
+                <option value="holiday">تعميم إجازة</option>
+                <option value="exam">موعد اختبار</option>
+                <option value="meeting">اجتماع أولياء الأمور</option>
+                <option value="trip">رحلة مدرسية</option>
+                <option value="custom">رسالة مخصصة</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="field">
+              <label>نص الرسالة (المتغيرات: {اسم_الطالب} {الصف} {اسم_المدرسة})</label>
+              <textarea id="bMessageText" rows="5" oninput="renderBroadcast()"></textarea>
+            </div>
+            <div class="field">
+              <label>معاينة حية للرسالة (لأول مستلم)</label>
+              <div id="bLivePreview" class="preview-bubble"></div>
+            </div>
+          </div>
+
+          <div class="form-footer" style="margin-top:12px;">
+            <button type="button" class="btn btn-emerald" onclick="exportBroadcastCSV()">
+              ⬇️ تصدير قائمة الإرسال CSV (آمن للمنصات الرسمية)
+            </button>
+          </div>
+        </div>
+
+        <h3 style="font-size:14px; font-weight:800; margin-bottom:8px;">قائمة المستلمين (إرسال يدوي آمن)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>الصف / الفصل</th>
+                <th>ولي الأمر</th>
+                <th>الجوال</th>
+                <th>إرسال سريع</th>
+              </tr>
+            </thead>
+            <tbody id="broadcastRecipientsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. سجل التنبيهات -->
+      <section id="tab-logs" class="card tab-pane">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">سجل التنبيهات والرسائل</h2>
+            <p class="section-desc">جميع الرسائل الفردية والتعاميم المسجّلة في النظام</p>
+          </div>
+          <input id="logSearch" type="search" class="search-box" placeholder="🔍 ابحث في السجل..." oninput="renderLogs()" />
+        </div>
+
+        <div class="filter-pills">
+          <button type="button" class="btn btn-metal active" data-lfilter="all" onclick="setLogFilter('all')">الكل</button>
+          <button type="button" class="btn btn-metal" data-lfilter="غياب" onclick="setLogFilter('غياب')">غياب</button>
+          <button type="button" class="btn btn-metal" data-lfilter="تأخر صباحي" onclick="setLogFilter('تأخر صباحي')">تأخر صباحي</button>
+          <button type="button" class="btn btn-metal" data-lfilter="إشادة بتفوق" onclick="setLogFilter('إشادة بتفوق')">إشادة بتفوق</button>
+          <button type="button" class="btn btn-metal" data-lfilter="ملاحظة سلوكية" onclick="setLogFilter('ملاحظة سلوكية')">ملاحظة سلوكية</button>
+          <button type="button" class="btn btn-metal" data-lfilter="استدعاء ولي أمر" onclick="setLogFilter('استدعاء ولي أمر')">استدعاء ولي أمر</button>
+          <button type="button" class="btn btn-metal" data-lfilter="تعميم جماعي" onclick="setLogFilter('تعميم جماعي')">تعميم جماعي</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>الصف / الفصل</th>
+                <th>النوع</th>
+                <th>التاريخ والوقت</th>
+                <th>نص الرسالة</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. الإعدادات والهوية -->
+      <section id="tab-settings" class="card tab-pane">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">الإعدادات والهوية والنسخ الاحتياطي</h2>
+            <p class="section-desc">تخصيص اسم المدرسة والشعار وقوالب الرسائل ووضع العرض التجريبي</p>
+          </div>
+        </div>
+
+        <!-- وضع العرض التجريبي -->
+        <div class="demo-settings-card">
+          <div class="demo-toggle-row">
+            <div>
+              <h3 style="font-size:15px; font-weight:800; color:#92400e;">🔒 وضع العرض التجريبي للزبائن (Demo Mode)</h3>
+              <p style="font-size:12px; color:#78350f; margin-top:2px;">
+                عند التفعيل، تُقفل أزرار الحذف والتعديل وحفظ الإعدادات وتصدير CSV وتظهر للعميل نافذة طلب النسخة الكاملة عبر واتساب.
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label class="switch">
+                <input id="sDemoMode" type="checkbox" onchange="toggleDemoMode(this.checked)" />
+                <span class="slider"></span>
+              </label>
+              <span id="demoStatusText" style="font-size:13px; font-weight:800; color:#475569;">موقوف</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-section-box">
+            <div class="form-section-title">🏫 هوية المدرسة</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="field">
+                <label>اسم المدرسة</label>
+                <input id="sSchoolName" type="text" />
+              </div>
+              <div class="field">
+                <label>الوصف الفرعي</label>
+                <input id="sSchoolSubtitle" type="text" />
+              </div>
+              <div class="field">
+                <label>رفع شعار المدرسة من الجهاز</label>
+                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section-box">
+            <div class="form-section-title">💬 قوالب التنبيهات الفردية الافتراضية</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="field">
+                <label>قالب الغياب</label>
+                <textarea id="tplAbsence" rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label>قالب التأخر الصباحي</label>
+                <textarea id="tplLate" rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label>قالب الإشادة بتفوق</label>
+                <textarea id="tplPraise" rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-footer" style="justify-content: space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn btn-metal" onclick="exportBackupJSON()">⬇️ تصدير نسخة احتياطية (JSON)</button>
+            <label class="btn btn-metal" style="cursor:pointer;">
+              ⬆️ استعادة نسخة احتياطية
+              <input type="file" accept="application/json" style="display:none;" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+          <button type="button" class="btn btn-emerald" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- التذييل -->
+    <footer class="card app-footer">
+      العلالي للبرمجة - تصميم محمد العلالي
+    </footer>
+  </div>
+
+  <!-- نافذة إضافة / تعديل طالب -->
+  <div id="studentModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="studentModalTitle" class="modal-title">إضافة طالب جديد</h3>
+      <form id="studentForm" onsubmit="handleSaveStudent(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="editingStudentId" value="" />
+        <div class="field">
+          <label>اسم الطالب *</label>
+          <input id="stName" type="text" required placeholder="مثال: عبدالله خالد العتيبي" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>الصف *</label>
+            <input id="stGrade" type="text" required placeholder="مثال: الأول متوسط" />
+          </div>
+          <div class="field">
+            <label>الفصل *</label>
+            <input id="stClass" type="text" required placeholder="مثال: أ" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>اسم ولي الأمر *</label>
+            <input id="stParentName" type="text" required placeholder="مثال: خالد العتيبي" />
+          </div>
+          <div class="field">
+            <label>جوال ولي الأمر *</label>
+            <input id="stParentPhone" type="tel" dir="ltr" required placeholder="05XXXXXXXX" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-emerald">💾 حفظ بيانات الطالب</button>
+          <button type="button" class="btn btn-metal" onclick="closeModal('studentModal')">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إبلاغ واتساب فردي -->
+  <div id="notifyModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 class="modal-title">إبلاغ ولي أمر الطالب عبر واتساب</h3>
+      <p id="notifyStudentInfo" style="font-size:13px; color:#475569; margin-bottom:12px;"></p>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label>نوع التنبيه</label>
+        <select id="notifyType" onchange="updateNotifyPreview()">
+          <option value="غياب">غياب</option>
+          <option value="تأخر صباحي">تأخر صباحي</option>
+          <option value="إشادة بتفوق">إشادة بتفوق</option>
+          <option value="ملاحظة سلوكية">ملاحظة سلوكية</option>
+          <option value="استدعاء ولي أمر">استدعاء ولي أمر</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label>معاينة وتعديل النص</label>
+        <textarea id="notifyPreviewText" rows="4"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-whatsapp" onclick="sendIndividualWhatsapp()">
+          💬 إرسال عبر واتساب (wa.me)
+        </button>
+        <button type="button" class="btn btn-metal" onclick="closeModal('notifyModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة سجل الطالب -->
+  <div id="historyModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="historyModalTitle" class="modal-title">سجل تنبيهات الطالب</h3>
+      <div id="historyModalContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-metal" onclick="closeModal('historyModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تحذير تأكيد الحذف الحمراء -->
+  <div id="deleteModal" class="modal-overlay">
+    <div class="modal-box danger-border">
+      <div style="font-size:38px; margin-bottom:6px;">⚠️</div>
+      <h3 class="modal-title" style="color:#991b1b;">تحذير حذف طالب</h3>
+      <p style="font-size:14px; color:#7f1d1d; font-weight:800; margin-bottom:8px;">
+        تحذير: ستقوم بحذف طالب مسجّل في النظام!
+      </p>
+      <p style="font-size:13px; color:#334155;">
+        هل أنت متأكد من حذف الطالب:
+        <strong id="deleteStudentName" style="color:#0f172a;"></strong>؟
+      </p>
+      <p style="font-size:11px; color:#64748b; margin-top:6px;">
+        لا يمكن التراجع عن هذا الإجراء بعد التأكيد.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteStudent()">نعم، تأكيد الحذف</button>
+        <button type="button" class="btn btn-metal" onclick="closeModal('deleteModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة قفل وضع العرض التجريبي -->
+  <div id="demoLockModal" class="modal-overlay">
+    <div class="modal-box" style="text-align:center; border:2px solid #f59e0b;">
+      <div style="font-size:40px; margin-bottom:6px;">🔒</div>
+      <h3 class="modal-title">هذه الميزة متاحة في النسخة الكاملة</h3>
+      <p style="font-size:13px; color:#475569; line-height:1.7;">
+        أنت تتصفح حالياً <strong>نسخة العرض التجريبي</strong> من نظام تواصل أولياء الأمور الذكي.
+        <span id="demoLockFeature" style="display:block; color:#b45309; font-weight:800; margin-top:4px;"></span>
+        لطلب النسخة الكاملة باسم مدرستك وشعارها من <strong style="color:#0f766e;">العلالي للبرمجة</strong> تواصل معنا عبر واتساب.
+      </p>
+      <div class="modal-actions">
+        <a href="https://wa.me/966505453376?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%B7%D9%84%D8%A8%20%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%D8%A9%20%D9%85%D9%86%20%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A3%D9%88%D9%84%D9%8A%D8%A7%D8%A1%20%D8%A7%D9%84%D8%A3%D9%85%D9%88%D8%B1%20%D8%A7%D9%84%D8%B0%D9%83%D9%8A." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+          💬 طلب النسخة الكاملة عبر واتساب
+        </a>
+        <button type="button" class="btn btn-metal" onclick="closeModal('demoLockModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- حاوية التنبيهات -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'smart_parent_notify_v1';
+
+    const BROADCAST_TEMPLATES = {
+      holiday: 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، نفيدكم من {اسم_المدرسة} بأن يوم غدٍ إجازة رسمية، ونلتقي بكم بإذن الله في الموعد المحدد.',
+      exam: 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، نذكّركم من {اسم_المدرسة} بموعد الاختبار القادم. نرجو متابعة الاستعداد المبكر، مع تمنياتنا بالتوفيق.',
+      meeting: 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، تتشرف {اسم_المدرسة} بدعوتكم لحضور اجتماع أولياء الأمور يوم الثلاثاء الساعة 9 صباحاً.',
+      trip: 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، تعلن {اسم_المدرسة} عن تنظيم رحلة مدرسية يوم الخميس القادم. نرجو تأكيد الموافقة.',
+      custom: 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، رسالة من {اسم_المدرسة}: '
+    };
+
+    const DEFAULT_SETTINGS = {
+      demoMode: false,
+      schoolName: 'مدرسة التميز الأهلية',
+      schoolSubtitle: 'نظام تواصل أولياء الأمور الذكي',
+      logoDataUrl: '',
+      templates: {
+        'غياب': 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، نفيدكم من {اسم_المدرسة} بغياب ابنكم اليوم. نرجو التواصل لإبداء العذر.',
+        'تأخر صباحي': 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، نحيطكم علماً بتأخر ابنكم عن الطابور الصباحي اليوم في {اسم_المدرسة}.',
+        'إشادة بتفوق': 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، تهنئكم {اسم_المدرسة} بتميز ابنكم وتفوقه الدراسي اليوم. بوركت جهودكم.',
+        'ملاحظة سلوكية': 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، نأمل منكم التواصل مع المرشد الطلابي في {اسم_المدرسة} لمتابعة ملاحظة سلوكية بسيطة.',
+        'استدعاء ولي أمر': 'السلام عليكم ولي أمر الطالب {اسم_الطالب} ({الصف})، نرجو التكرم بزيارة إدارة {اسم_المدرسة} في أقرب وقت لمناقشة أمر يخص ابنكم.'
+      }
+    };
+
+    const SAMPLE_STUDENTS = [
+      { id: 'st-1', name: 'عبدالله خالد العتيبي', grade: 'الأول متوسط', className: 'أ', parentName: 'خالد العتيبي', parentPhone: '0501112233' },
+      { id: 'st-2', name: 'فهد سعد القحطاني', grade: 'الأول متوسط', className: 'أ', parentName: 'سعد القحطاني', parentPhone: '0552223344' },
+      { id: 'st-3', name: 'يزيد محمد الدوسري', grade: 'الأول متوسط', className: 'ب', parentName: 'محمد الدوسري', parentPhone: '0543334455' },
+      { id: 'st-4', name: 'سلمان عمر الشمري', grade: 'الثاني متوسط', className: 'أ', parentName: 'عمر الشمري', parentPhone: '0564445566' },
+      { id: 'st-5', name: 'نواف إبراهيم الحربي', grade: 'الثاني متوسط', className: 'ب', parentName: 'إبراهيم الحربي', parentPhone: '0595556677' },
+      { id: 'st-6', name: 'تركي ناصر المطيري', grade: 'الثالث متوسط', className: 'أ', parentName: 'ناصر المطيري', parentPhone: '0536667788' }
+    ];
+
+    let state = {
+      settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+      students: [],
+      logs: []
+    };
+
+    let pendingDeleteStudentId = null;
+    let activeNotifyStudentId = null;
+    let currentLogFilter = 'all';
+
+    function todayISO() { return new Date().toISOString().split('T')[0]; }
+    function nowTimeStr() { return new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }); }
+
+    function normalizePhone(raw) {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (d.startsWith('05')) d = '966' + d.slice(1);
+      else if (d.startsWith('5') && d.length === 9) d = '966' + d;
+      return d || '966505453376';
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}), templates: { ...DEFAULT_SETTINGS.templates, ...(parsed.settings?.templates || {}) } };
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+        } else {
+          state.students = [...SAMPLE_STUDENTS];
+          state.logs = [
+            {
+              id: 'lg-1',
+              studentId: 'st-1',
+              studentName: 'عبدالله خالد العتيبي',
+              gradeClass: 'الأول متوسط / أ',
+              type: 'غياب',
+              date: todayISO(),
+              time: nowTimeStr(),
+              message: 'السلام عليكم ولي أمر الطالب عبدالله خالد العتيبي (الأول متوسط)، نفيدكم بغياب ابنكم اليوم.'
+            },
+            {
+              id: 'lg-2',
+              studentId: 'st-4',
+              studentName: 'سلمان عمر الشمري',
+              gradeClass: 'الثاني متوسط / أ',
+              type: 'إشادة بتفوق',
+              date: todayISO(),
+              time: nowTimeStr(),
+              message: 'السلام عليكم ولي أمر الطالب سلمان عمر الشمري، تهنئكم المدرسة بتميز ابنكم اليوم.'
+            }
+          ];
+          saveState();
+        }
+      } catch (err) {
+        state.students = [...SAMPLE_STUDENTS];
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('تعذّر الحفظ المحلي', 'error'); }
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast' + (type === 'warning' ? ' warning' : type === 'error' ? ' error' : '');
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function isDemoLocked() { return Boolean(state.settings.demoMode); }
+
+    function openDemoLockModal(featureName) {
+      document.getElementById('demoLockFeature').textContent = featureName ? `الميزة المقفلة: ${featureName}` : '';
+      openModal('demoLockModal');
+    }
+
+    function toggleDemoMode(checked) {
+      state.settings.demoMode = Boolean(checked);
+      saveState();
+      applyBrandingAndDemo();
+      renderStudents();
+      showToast(checked ? 'تم تفعيل وضع العرض التجريبي 🔒' : 'تم إيقاف وضع العرض التجريبي', checked ? 'warning' : 'success');
+    }
+
+    function applyBrandingAndDemo() {
+      const s = state.settings;
+      document.getElementById('headerTitle').textContent = s.schoolName;
+      document.getElementById('headerSubtitle').textContent = s.schoolSubtitle;
+      const logoBox = document.getElementById('headerLogo');
+      if (s.logoDataUrl) logoBox.innerHTML = `<img src="${s.logoDataUrl}" alt="شعار المدرسة" />`;
+      else logoBox.textContent = '🏫';
+
+      document.getElementById('demoBanner').classList.toggle('active', isDemoLocked());
+      document.getElementById('sDemoMode').checked = isDemoLocked();
+      const st = document.getElementById('demoStatusText');
+      st.textContent = isDemoLocked() ? 'مفعّل' : 'موقوف';
+      st.style.color = isDemoLocked() ? '#b45309' : '#475569';
+
+      document.getElementById('sSchoolName').value = s.schoolName;
+      document.getElementById('sSchoolSubtitle').value = s.schoolSubtitle;
+      document.getElementById('tplAbsence').value = s.templates['غياب'] || '';
+      document.getElementById('tplLate').value = s.templates['تأخر صباحي'] || '';
+      document.getElementById('tplPraise').value = s.templates['إشادة بتفوق'] || '';
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-bar button[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'students') renderStudents();
+      if (tabId === 'broadcast') renderBroadcast();
+      if (tabId === 'logs') renderLogs();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function typeBadgeClass(type) {
+      const map = {
+        'غياب': 'b-absence',
+        'تأخر صباحي': 'b-late',
+        'إشادة بتفوق': 'b-praise',
+        'ملاحظة سلوكية': 'b-behavior',
+        'استدعاء ولي أمر': 'b-summons',
+        'تعميم جماعي': 'b-broadcast'
+      };
+      return map[type] || 'b-teal';
+    }
+
+    function formatTemplate(tpl, student) {
+      return String(tpl || '')
+        .replace(/{اسم_الطالب}/g, student.name)
+        .replace(/{الصف}/g, `${student.grade} / ${student.className}`)
+        .replace(/{اسم_المدرسة}/g, state.settings.schoolName);
+    }
+
+    function renderDashboard() {
+      document.getElementById('todayDateBadge').textContent = 'تاريخ اليوم: ' + todayISO();
+      document.getElementById('kpiTotalStudents').textContent = state.students.length;
+      document.getElementById('kpiAbsenceCount').textContent = state.logs.filter(l => l.type === 'غياب').length;
+      document.getElementById('kpiSentToday').textContent = state.logs.filter(l => l.date === todayISO()).length;
+      const classes = new Set(state.students.map(s => `${s.grade}-${s.className}`));
+      document.getElementById('kpiClassCount').textContent = classes.size;
+
+      const tbody = document.getElementById('dashboardLogsBody');
+      const latest = state.logs.slice(0, 6);
+      if (!latest.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">لا توجد تنبيهات مسجلة بعد</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = latest.map(l => `
+        <tr>
+          <td><strong>${l.studentName}</strong></td>
+          <td>${l.gradeClass}</td>
+          <td><span class="badge ${typeBadgeClass(l.type)}">${l.type}</span></td>
+          <td style="font-size:12px; color:#475569;">${l.date} - ${l.time}</td>
+          <td style="font-size:12px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${l.message}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStudents() {
+      const q = (document.getElementById('studentSearch').value || '').trim().toLowerCase();
+      const lockIcon = isDemoLocked() ? '🔒 ' : '';
+      const filtered = state.students.filter(s => {
+        if (!q) return true;
+        return [s.name, s.parentName, s.parentPhone, s.grade, s.className].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      const tbody = document.getElementById('studentsTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">لا يوجد طلاب مطابقون للبحث</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.grade} / ${s.className}</td>
+          <td>${s.parentName}</td>
+          <td dir="ltr" style="text-align:right;">${s.parentPhone}</td>
+          <td>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-whatsapp btn-sm" onclick="openNotifyModal('${s.id}')">💬 إبلاغ واتساب</button>
+              <button type="button" class="btn btn-metal btn-sm" onclick="openHistoryModal('${s.id}')">📋 سجل الطالب</button>
+              <button type="button" class="btn btn-amber btn-sm" onclick="openEditStudentModal('${s.id}')">${lockIcon}تعديل</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="requestDeleteStudent('${s.id}')">${lockIcon}حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAddStudentModal() {
+      if (isDemoLocked()) { openDemoLockModal('إضافة طالب جديد'); return; }
+      document.getElementById('studentForm').reset();
+      document.getElementById('editingStudentId').value = '';
+      document.getElementById('studentModalTitle').textContent = 'إضافة طالب جديد';
+      openModal('studentModal');
+    }
+
+    function openEditStudentModal(id) {
+      if (isDemoLocked()) { openDemoLockModal('تعديل بيانات الطالب'); return; }
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('editingStudentId').value = s.id;
+      document.getElementById('studentModalTitle').textContent = 'تعديل بيانات الطالب';
+      document.getElementById('stName').value = s.name;
+      document.getElementById('stGrade').value = s.grade;
+      document.getElementById('stClass').value = s.className;
+      document.getElementById('stParentName').value = s.parentName;
+      document.getElementById('stParentPhone').value = s.parentPhone;
+      openModal('studentModal');
+    }
+
+    function handleSaveStudent(e) {
+      e.preventDefault();
+      if (isDemoLocked()) { openDemoLockModal('حفظ بيانات الطالب'); return; }
+      const editId = document.getElementById('editingStudentId').value;
+      const data = {
+        id: editId || ('st-' + Date.now()),
+        name: document.getElementById('stName').value.trim(),
+        grade: document.getElementById('stGrade').value.trim(),
+        className: document.getElementById('stClass').value.trim(),
+        parentName: document.getElementById('stParentName').value.trim(),
+        parentPhone: document.getElementById('stParentPhone').value.trim()
+      };
+      if (editId) {
+        const idx = state.students.findIndex(x => x.id === editId);
+        if (idx !== -1) state.students[idx] = data;
+        showToast('تم تحديث بيانات الطالب بنجاح');
+      } else {
+        state.students.unshift(data);
+        showToast('تمت إضافة الطالب بنجاح');
+      }
+      saveState();
+      closeModal('studentModal');
+      renderStudents();
+      renderDashboard();
+    }
+
+    function requestDeleteStudent(id) {
+      if (isDemoLocked()) { openDemoLockModal('حذف الطلاب'); return; }
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      pendingDeleteStudentId = id;
+      document.getElementById('deleteStudentName').textContent = s.name;
+      openModal('deleteModal');
+    }
+
+    function confirmDeleteStudent() {
+      if (!pendingDeleteStudentId) return;
+      state.students = state.students.filter(s => s.id !== pendingDeleteStudentId);
+      pendingDeleteStudentId = null;
+      saveState();
+      closeModal('deleteModal');
+      renderStudents();
+      renderDashboard();
+      showToast('تم حذف الطالب من النظام', 'warning');
+    }
+
+    function openNotifyModal(studentId) {
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      activeNotifyStudentId = studentId;
+      document.getElementById('notifyStudentInfo').textContent = `الطالب: ${s.name} | الصف: ${s.grade} / ${s.className} | ولي الأمر: ${s.parentName} (${s.parentPhone})`;
+      document.getElementById('notifyType').value = 'غياب';
+      updateNotifyPreview();
+      openModal('notifyModal');
+    }
+
+    function updateNotifyPreview() {
+      const s = state.students.find(x => x.id === activeNotifyStudentId);
+      if (!s) return;
+      const type = document.getElementById('notifyType').value;
+      const tpl = state.settings.templates[type] || DEFAULT_SETTINGS.templates['غياب'];
+      document.getElementById('notifyPreviewText').value = formatTemplate(tpl, s);
+    }
+
+    function sendIndividualWhatsapp() {
+      const s = state.students.find(x => x.id === activeNotifyStudentId);
+      if (!s) return;
+      const type = document.getElementById('notifyType').value;
+      const msg = document.getElementById('notifyPreviewText').value.trim();
+      state.logs.unshift({
+        id: 'lg-' + Date.now(),
+        studentId: s.id,
+        studentName: s.name,
+        gradeClass: `${s.grade} / ${s.className}`,
+        type,
+        date: todayISO(),
+        time: nowTimeStr(),
+        message: msg
+      });
+      saveState();
+      closeModal('notifyModal');
+      renderDashboard();
+      showToast('تم تسجيل التنبيه وفتح واتساب');
+      window.open(`https://wa.me/${normalizePhone(s.parentPhone)}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openHistoryModal(studentId) {
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      document.getElementById('historyModalTitle').textContent = `سجل الطالب: ${s.name}`;
+      const list = state.logs.filter(l => l.studentId === studentId);
+      const box = document.getElementById('historyModalContent');
+      if (!list.length) {
+        box.innerHTML = `<p style="color:#64748b; text-align:center; padding:16px;">لا توجد تنبيهات سابقة لهذا الطالب.</p>`;
+      } else {
+        box.innerHTML = list.map(l => `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span class="badge ${typeBadgeClass(l.type)}">${l.type}</span>
+              <span style="color:#64748b;">${l.date} - ${l.time}</span>
+            </div>
+            <div>${l.message}</div>
+          </div>
+        `).join('');
+      }
+      openModal('historyModal');
+    }
+
+    function handleBroadcastTargetChange() {
+      const type = document.getElementById('bTargetType').value;
+      const wrap = document.getElementById('bTargetValueWrap');
+      const sel = document.getElementById('bTargetValue');
+      const label = document.getElementById('bTargetValueLabel');
+
+      if (type === 'all') {
+        wrap.style.display = 'none';
+      } else if (type === 'grade') {
+        wrap.style.display = 'flex';
+        label.textContent = 'اختر الصف';
+        const grades = [...new Set(state.students.map(s => s.grade))];
+        sel.innerHTML = grades.map(g => `<option value="${g}">${g}</option>`).join('');
+      } else {
+        wrap.style.display = 'flex';
+        label.textContent = 'اختر الفصل';
+        const classes = [...new Set(state.students.map(s => `${s.grade} / ${s.className}`))];
+        sel.innerHTML = classes.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+      renderBroadcast();
+    }
+
+    function applyBroadcastTemplate() {
+      const key = document.getElementById('bTemplateSelect').value;
+      document.getElementById('bMessageText').value = BROADCAST_TEMPLATES[key] || BROADCAST_TEMPLATES.custom;
+      renderBroadcast();
+    }
+
+    function getBroadcastRecipients() {
+      const type = document.getElementById('bTargetType').value;
+      const val = document.getElementById('bTargetValue').value;
+      if (type === 'all') return state.students;
+      if (type === 'grade') return state.students.filter(s => s.grade === val);
+      return state.students.filter(s => `${s.grade} / ${s.className}` === val);
+    }
+
+    function renderBroadcast() {
+      const recipients = getBroadcastRecipients();
+      document.getElementById('broadcastRecipientCount').textContent = `عدد المستلمين: ${recipients.length}`;
+      const tpl = document.getElementById('bMessageText').value || BROADCAST_TEMPLATES.holiday;
+      document.getElementById('bLivePreview').textContent = recipients.length
+        ? formatTemplate(tpl, recipients[0])
+        : 'لا يوجد مستلمون في الفئة المختارة.';
+
+      const tbody = document.getElementById('broadcastRecipientsBody');
+      tbody.innerHTML = recipients.map(s => {
+        const msg = formatTemplate(tpl, s);
+        const waUrl = `https://wa.me/${normalizePhone(s.parentPhone)}?text=${encodeURIComponent(msg)}`;
+        return `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.grade} / ${s.className}</td>
+            <td>${s.parentName}</td>
+            <td dir="ltr" style="text-align:right;">${s.parentPhone}</td>
+            <td>
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" onclick="logBroadcastSingle('${s.id}')">💬 إرسال سريع</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function logBroadcastSingle(studentId) {
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      const msg = formatTemplate(document.getElementById('bMessageText').value, s);
+      state.logs.unshift({
+        id: 'lg-' + Date.now(),
+        studentId: s.id,
+        studentName: s.name,
+        gradeClass: `${s.grade} / ${s.className}`,
+        type: 'تعميم جماعي',
+        date: todayISO(),
+        time: nowTimeStr(),
+        message: msg
+      });
+      saveState();
+      renderDashboard();
+    }
+
+    function exportBroadcastCSV() {
+      if (isDemoLocked()) { openDemoLockModal('تصدير قائمة الإرسال CSV'); return; }
+      const recipients = getBroadcastRecipients();
+      const tpl = document.getElementById('bMessageText').value;
+      const rows = [['اسم الطالب', 'الصف', 'ولي الأمر', 'رقم الجوال', 'نص الرسالة']];
+      recipients.forEach(s => {
+        rows.push([s.name, `${s.grade} / ${s.className}`, s.parentName, normalizePhone(s.parentPhone), formatTemplate(tpl, s).replace(/\n/g, ' ')]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `broadcast-list-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير قائمة الإرسال CSV بنجاح');
+    }
+
+    function setLogFilter(filter) {
+      currentLogFilter = filter;
+      document.querySelectorAll('[data-lfilter]').forEach(btn => btn.classList.toggle('active', btn.dataset.lfilter === filter));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const q = (document.getElementById('logSearch').value || '').trim().toLowerCase();
+      const list = state.logs.filter(l => {
+        const matchType = currentLogFilter === 'all' || l.type === currentLogFilter;
+        const matchQ = !q || [l.studentName, l.gradeClass, l.type, l.message].some(v => String(v || '').toLowerCase().includes(q));
+        return matchType && matchQ;
+      });
+      const tbody = document.getElementById('logsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">لا توجد سجلات مطابقة</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(l => `
+        <tr>
+          <td><strong>${l.studentName}</strong></td>
+          <td>${l.gradeClass}</td>
+          <td><span class="badge ${typeBadgeClass(l.type)}">${l.type}</span></td>
+          <td style="font-size:12px;">${l.date} - ${l.time}</td>
+          <td style="font-size:12px;">${l.message}</td>
+        </tr>
+      `).join('');
+    }
+
+    function handleLogoUpload(e) {
+      if (isDemoLocked()) { e.target.value = ''; openDemoLockModal('تغيير شعار المدرسة'); return; }
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.settings.logoDataUrl = reader.result;
+        saveState();
+        applyBrandingAndDemo();
+        showToast('تم تحديث شعار المدرسة');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSettings() {
+      if (isDemoLocked()) { openDemoLockModal('حفظ الإعدادات وتخصيص الهوية'); return; }
+      state.settings.schoolName = document.getElementById('sSchoolName').value.trim() || DEFAULT_SETTINGS.schoolName;
+      state.settings.schoolSubtitle = document.getElementById('sSchoolSubtitle').value.trim() || DEFAULT_SETTINGS.schoolSubtitle;
+      state.settings.templates['غياب'] = document.getElementById('tplAbsence').value.trim() || DEFAULT_SETTINGS.templates['غياب'];
+      state.settings.templates['تأخر صباحي'] = document.getElementById('tplLate').value.trim() || DEFAULT_SETTINGS.templates['تأخر صباحي'];
+      state.settings.templates['إشادة بتفوق'] = document.getElementById('tplPraise').value.trim() || DEFAULT_SETTINGS.templates['إشادة بتفوق'];
+      saveState();
+      applyBrandingAndDemo();
+      showToast('تم حفظ جميع الإعدادات بنجاح');
+    }
+
+    function exportBackupJSON() {
+      if (isDemoLocked()) { openDemoLockModal('تصدير النسخة الاحتياطية JSON'); return; }
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `parent-notify-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية');
+    }
+
+    function importBackupJSON(e) {
+      if (isDemoLocked()) { e.target.value = ''; openDemoLockModal('استعادة النسخة الاحتياطية JSON'); return; }
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.students)) {
+            state = parsed;
+            saveState();
+            applyBrandingAndDemo();
+            renderDashboard();
+            renderStudents();
+            renderBroadcast();
+            renderLogs();
+            showToast('تم استعادة النسخة الاحتياطية بنجاح');
+          } else showToast('الملف غير صالح', 'error');
+        } catch (err) {
+          showToast('تعذّر قراءة الملف', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyBrandingAndDemo();
+      applyBroadcastTemplate();
+      renderDashboard();
+      renderStudents();
+      renderBroadcast();
+      renderLogs();
+    });
+  </script>
+</body>
+</html>
